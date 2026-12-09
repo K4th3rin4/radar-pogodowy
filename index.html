@@ -394,7 +394,16 @@ body{
       <input type="checkbox" id="al-heat" checked onchange="saveAlertPref()" style="width:22px;height:22px;accent-color:var(--accent);"> 🌡 Upał >33°C
     </label>
     <label style="display:flex;align-items:center;gap:8px;font-size:19px;padding:12px;background:var(--bg3);border-radius:var(--radius);cursor:pointer;">
-      <input type="checkbox" id="al-frost" checked onchange="saveAlertPref()" style="width:22px;height:22px;accent-color:var(--accent);"> ❄️ Mróz <-10°C
+      <input type="checkbox" id="al-frost" checked onchange="saveAlertPref()" style="width:22px;height:22px;accent-color:var(--accent);"> ❄️ Silny mróz <-10°C
+    </label>
+    <label style="display:flex;align-items:center;gap:8px;font-size:19px;padding:12px;background:var(--bg3);border-radius:var(--radius);cursor:pointer;">
+      <input type="checkbox" id="al-freeze" checked onchange="saveAlertPref()" style="width:22px;height:22px;accent-color:var(--accent);"> 🥶 Przymrozek <0°C
+    </label>
+    <label style="display:flex;align-items:center;gap:8px;font-size:19px;padding:12px;background:var(--bg3);border-radius:var(--radius);cursor:pointer;">
+      <input type="checkbox" id="al-ice" checked onchange="saveAlertPref()" style="width:22px;height:22px;accent-color:var(--accent);"> 🧊 Gołoledź
+    </label>
+    <label style="display:flex;align-items:center;gap:8px;font-size:19px;padding:12px;background:var(--bg3);border-radius:var(--radius);cursor:pointer;">
+      <input type="checkbox" id="al-snow" checked onchange="saveAlertPref()" style="width:22px;height:22px;accent-color:var(--accent);"> ❄️ Intensywny śnieg
     </label>
     <label style="display:flex;align-items:center;gap:8px;font-size:19px;padding:12px;background:var(--bg3);border-radius:var(--radius);cursor:pointer;">
       <input type="checkbox" id="al-aqi" checked onchange="saveAlertPref()" style="width:22px;height:22px;accent-color:var(--accent);"> 😷 Smog AQI>100
@@ -412,8 +421,8 @@ body{
 
 <script>
 // ══ DATA ══════════════════════════════════════════════════════
-const WMO={0:'Bezchmurnie',1:'Przeważnie czyste',2:'Częściowo zachmurzenie',3:'Zachmurzenie',45:'Mgła',48:'Szadź',51:'Mżawka lekka',53:'Mżawka',55:'Mżawka gęsta',61:'Deszcz lekki',63:'Deszcz',65:'Deszcz ulewny',71:'Śnieg lekki',73:'Śnieg',75:'Śnieg intensywny',77:'Grad',80:'Przelotny deszcz',81:'Przelotne deszcze',82:'Ulewa',85:'Przelotny śnieg',86:'Intensywny śnieg',95:'Burza',96:'Burza z gradem',99:'Burza z dużym gradem'};
-const WE={0:'☀️',1:'🌤',2:'⛅',3:'☁️',45:'🌫',48:'🌫',51:'🌦',53:'🌦',55:'🌧',61:'🌦',63:'🌧',65:'🌧',71:'❄️',73:'❄️',75:'❄️',77:'🌨',80:'🌦',81:'🌧',82:'⛈',85:'❄️',86:'❄️',95:'⛈',96:'⛈',99:'⛈'};
+const WMO={0:'Bezchmurnie',1:'Przeważnie czyste',2:'Częściowo zachmurzenie',3:'Zachmurzenie',45:'Mgła',48:'Szadź',51:'Mżawka lekka',53:'Mżawka',55:'Mżawka gęsta',56:'Marznąca mżawka',57:'Gęsta marznąca mżawka',61:'Deszcz lekki',63:'Deszcz',65:'Deszcz ulewny',66:'Marznący deszcz',67:'Silny marznący deszcz',71:'Śnieg lekki',73:'Śnieg',75:'Śnieg intensywny',77:'Grad',80:'Przelotny deszcz',81:'Przelotne deszcze',82:'Ulewa',85:'Przelotny śnieg',86:'Intensywny śnieg',95:'Burza',96:'Burza z gradem',99:'Burza z dużym gradem'};
+const WE={0:'☀️',1:'🌤',2:'⛅',3:'☁️',45:'🌫',48:'🌫',51:'🌦',53:'🌦',55:'🌧',56:'🧊',57:'🧊',61:'🌦',63:'🌧',65:'🌧',66:'🧊',67:'🧊',71:'❄️',73:'❄️',75:'❄️',77:'🌨',80:'🌦',81:'🌧',82:'⛈',85:'❄️',86:'❄️',95:'⛈',96:'⛈',99:'⛈'};
 const DAYS=['ndz','pon','wt','śr','czw','pt','sob'];
 const MONTHS=['sty','lut','mar','kwi','maj','cze','lip','sie','wrz','paź','lis','gru'];
 const WD=['N','NE','E','SE','S','SW','W','NW'];
@@ -488,6 +497,19 @@ const RCB_ICONS = {
   'ZL':'🧊','Zamarzanie':'🧊','GR':'🧊','Grad':'🧊','MG':'🌫','Mgła':'🌫',
   'BS':'❄️','Burze śnieżne':'❄️','RO':'🥶','Przymrozki':'🥶'
 };
+
+function rcbIcon(w){
+  const n=(w.name||'').toLowerCase();
+  if(n.includes('gołoled')||n.includes('oblodz')||n.includes('marzn')) return '🧊';
+  if(n.includes('zawiej')||n.includes('zamiec')||n.includes('śnieżn')) return '🌨';
+  if(n.includes('śnieg')) return '❄️';
+  if(n.includes('przymroz')) return '🥶';
+  if(n.includes('mróz')) return '❄️';
+  if(n.includes('roztop')) return '💧';
+  return RCB_ICONS[w.name]||RCB_ICONS[w.code]||'⚠️';
+}
+const ICE_CODES=[56,57,66,67];
+const RAIN_CODES=[51,53,55,61,63,65,80,81,82];
 
 // ══ STATE ═════════════════════════════════════════════════════
 let lat=52.23,lon=21.01,locName='Warszawa';
@@ -595,7 +617,8 @@ function maybeNotify(cur){
   if(cur.weather_code>=95) alerts.push('⛈ Burza!');
   if(cur.wind_speed_10m>50) alerts.push('💨 Silny wiatr '+Math.round(cur.wind_speed_10m)+' km/h');
   if(cur.temperature_2m>33) alerts.push('🌡 Upał '+Math.round(cur.temperature_2m)+'°C');
-  if(cur.temperature_2m<-10) alerts.push('❄️ Mróz '+Math.round(cur.temperature_2m)+'°C');
+  if(cur.temperature_2m<-10) alerts.push('❄️ Silny mróz '+Math.round(cur.temperature_2m)+'°C');
+  if(ICE_CODES.includes(cur.weather_code)) alerts.push('🧊 Gołoledź, bardzo ślisko');
   if(alerts.length){
     showNotif('⚠️ '+alerts[0]+' — '+locName,{
       body:alerts.join(', '),icon:'icon-192.png',badge:'icon-192.png',
@@ -698,7 +721,7 @@ async function renderAlerts(cur, daily, eAqi, hourly){
     const rcb = await fetchRcbWarnings();
     const relevant = getRelevantRcbWarnings(rcb, currentVoivodeship);
     for(const w of relevant){
-      const icon = RCB_ICONS[w.name] || RCB_ICONS[w.code] || '⚠️';
+      const icon = rcbIcon(w);
       const levelTxt = w.level>=3?'st.3':w.level===2?'st.2':'st.1';
       const cls = w.level>=2 ? 'd' : 'w';
       let label = `${icon} ${w.name} (${levelTxt}, IMGW)`;
@@ -711,14 +734,22 @@ async function renderAlerts(cur, daily, eAqi, hourly){
   if(cur.weather_code>=95) a.push(['⛈ Burza teraz!','d']);
   else if(cur.weather_code>=80) a.push(['🌧 Ulewa teraz','w']);
   if(cur.temperature_2m>33) a.push(['🌡 Upał '+Math.round(cur.temperature_2m)+'°C','d']);
-  if(cur.temperature_2m<-10) a.push(['❄️ Mróz '+Math.round(cur.temperature_2m)+'°C','i']);
+  const ap0=JSON.parse(localStorage.getItem('wx_alert_prefs')||'{}');
+  const curIce = ICE_CODES.includes(cur.weather_code) || (RAIN_CODES.includes(cur.weather_code) && cur.temperature_2m<=1 && cur.temperature_2m>=-3);
+  if(curIce && ap0.ice!==false){
+    if(ICE_CODES.includes(cur.weather_code)) a.push(['🧊 Gołoledź teraz (marznący opad), bardzo ślisko','d']);
+    else a.push(['🧊 Ryzyko gołoledzi (opad przy '+Math.round(cur.temperature_2m)+'°C)','w']);
+  }
+  if(cur.temperature_2m<-10) a.push(['❄️ Silny mróz '+Math.round(cur.temperature_2m)+'°C','i']);
+  else if(cur.temperature_2m<0 && ap0.freeze!==false) a.push(['🥶 Przymrozek '+Math.round(cur.temperature_2m)+'°C, ślisko po opadach','i']);
+  if((hourly?.snowfall?.[0]||0)>=1 && ap0.snow!==false) a.push(['❄️ Intensywny śnieg teraz ('+hourly.snowfall[0].toFixed(1)+' cm/h)','w']);
   if(cur.wind_speed_10m>50) a.push(['💨 Silny wiatr '+Math.round(cur.wind_speed_10m)+' km/h teraz','w']);
   if(cur.wind_gusts_10m>70) a.push(['🌪 Porywy '+Math.round(cur.wind_gusts_10m)+' km/h','w']);
   if(eAqi>150) a.push(['😷 Bardzo złe powietrze AQI '+eAqi,'d']);
   else if(eAqi>100) a.push(['😷 Podwyższone AQI '+eAqi,'w']);
 
   // Find upcoming events
-  const upcoming = {storm:null, rain:null, wind:null, heat:null, frost:null};
+  const upcoming = {storm:null, rain:null, wind:null, heat:null, frost:null, ice:null, snow:null};
   const notifLeads = JSON.parse(localStorage.getItem('wx_notif_leads')||'[60]');
   const nowTime = new Date();
 
@@ -759,11 +790,41 @@ async function renderAlerts(cur, daily, eAqi, hourly){
       }
       if(tmp<-10 && !upcoming.frost && cur.temperature_2m>=-10 && ap.frost!==false){
         upcoming.frost = label;
-        a.push([`❄️ Mróz ${label}`,'i']);
+        a.push([`❄️ Silny mróz ${label}`,'i']);
+      }
+      if(!upcoming.ice && !curIce && ap.ice!==false){
+        const prc = hourly.precipitation?.[i]||0;
+        if(ICE_CODES.includes(wc)){
+          upcoming.ice = label;
+          a.push([`🧊 Gołoledź (marznący opad) ${label}`,'d']);
+        } else if(RAIN_CODES.includes(wc) && prc>0 && tmp<=1 && tmp>=-3){
+          upcoming.ice = label;
+          a.push([`🧊 Ryzyko gołoledzi ${label}`,'w']);
+        }
+      }
+      const sn = hourly.snowfall?.[i]||0;
+      if(sn>=1 && !upcoming.snow && (hourly.snowfall?.[0]||0)<1 && ap.snow!==false){
+        upcoming.snow = label;
+        a.push([`❄️ Intensywny śnieg ${label} (${sn.toFixed(1)} cm/h)`,'w']);
       }
     }
 
   }
+
+  // Przymrozek w ciągu doby (tylko znaczek, bez powiadomienia)
+  if(hourly && cur.temperature_2m>=0 && ap0.freeze!==false){
+    const nowF=new Date();
+    for(let i=0;i<Math.min(hourly.time.length,24);i++){
+      const tF=new Date(hourly.time[i]);
+      if(tF<=nowF) continue;
+      if(hourly.temperature_2m?.[i]<0){
+        const d=Math.round((tF-nowF)/60000),h=Math.floor(d/60),m=d%60;
+        a.push([`🥶 Przymrozek za ${h}h${m>0?' '+m+'min':''} (ok. ${tF.getHours().toString().padStart(2,'0')}:${tF.getMinutes().toString().padStart(2,'0')}), ślisko`,'i']);
+        break;
+      }
+    }
+  }
+  if(daily.snowfall_sum?.[0]>=5 && ap0.snow!==false) a.push(['❄️ Opady śniegu dziś: '+daily.snowfall_sum[0].toFixed(1)+' cm','w']);
 
   // Intensywne opady z hourly (dokładny czas)
   if(hourly){
@@ -821,7 +882,7 @@ function maybeNotifyUpcoming(upcoming, hourly, now, notifLeads){
     if(matchH){ totalMin = parseInt(matchH[1])*60 + parseInt(matchH[2]||0); }
     else if(matchM){ totalMin = parseInt(matchM[1]); }
     else continue;
-    const names = {storm:'Burza',rain:'Intensywne opady',wind:'Silny wiatr',heat:'Upał',frost:'Mróz'};
+    const names = {storm:'Burza',rain:'Intensywne opady',wind:'Silny wiatr',heat:'Upał',frost:'Silny mróz',ice:'Gołoledź',snow:'Intensywny śnieg'};
     for(const leadMin of notifLeads){
       if(totalMin<=leadMin && totalMin>leadMin-35){
         // Within this lead time window (±35min to avoid duplicate notifications)
@@ -923,7 +984,7 @@ async function fetchAll(){
 
   try{
     const [wR,aqR]=await Promise.all([
-      fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m,relative_humidity_2m,precipitation,uv_index,surface_pressure,visibility,dew_point_2m&hourly=temperature_2m,precipitation,precipitation_probability,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max,uv_index_max,sunrise,sunset,precipitation_probability_max&timezone=auto&forecast_days=5`),
+      fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m,relative_humidity_2m,precipitation,uv_index,surface_pressure,visibility,dew_point_2m&hourly=temperature_2m,precipitation,precipitation_probability,weather_code,wind_speed_10m,snowfall&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum,wind_speed_10m_max,uv_index_max,sunrise,sunset,precipitation_probability_max&timezone=auto&forecast_days=5`),
       fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,ozone,sulphur_dioxide,european_aqi&hourly=grass_pollen,birch_pollen,alder_pollen,mugwort_pollen,olive_pollen,ragweed_pollen&timezone=auto&forecast_days=2`)
     ]);
     if(!wR.ok)throw new Error('HTTP '+wR.status);
@@ -1292,6 +1353,9 @@ function saveAlertPref(){
     wind:  $('al-wind')?.checked ?? true,
     heat:  $('al-heat')?.checked ?? true,
     frost: $('al-frost')?.checked ?? true,
+    freeze: $('al-freeze')?.checked ?? true,
+    ice:   $('al-ice')?.checked ?? true,
+    snow:  $('al-snow')?.checked ?? true,
     aqi:   $('al-aqi')?.checked ?? true,
   };
   localStorage.setItem('wx_alert_prefs', JSON.stringify(prefs));
