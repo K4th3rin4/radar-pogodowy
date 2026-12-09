@@ -59,8 +59,7 @@ body{
 /* ── HEADER ── */
 .header{margin-bottom:1rem;}
 .header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
-.app-title{font-size:calc(38px * var(--scale));font-weight:700;display:flex;align-items:center;gap:.4rem;white-space:normal;line-height:1.1;flex:1;min-width:0;}
-@media (max-width:400px){.app-title{font-size:calc(32px * var(--scale));}}
+.app-title{font-size:calc(38px * var(--scale));font-weight:700;display:flex;align-items:center;gap:.4rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0;}
 .header-actions{display:flex;gap:6px;flex-shrink:0;}
 .btn{
   display:flex;align-items:center;justify-content:center;
@@ -78,8 +77,6 @@ body{
   color:var(--text);border-radius:var(--radius);
   font-size:calc(20px * var(--scale));outline:none;
 }
-.search-btns .btn{min-width:0;flex:1;padding:0 8px;}
-.search-btns .btn-search{flex:2.2;}
 .search-input:focus{border-color:var(--accent);}
 .btn-search{padding:0 18px;font-size:calc(23px * var(--scale));font-weight:700;color:var(--accent);border-color:var(--accent);}
 .loc-label{font-size:calc(20px * var(--scale));color:var(--text2);margin-top:.4rem;padding-left:2px;line-height:1.4;}
@@ -162,7 +159,7 @@ body{
 .radar-ext{
   position:absolute;top:10px;right:10px;
   background:rgba(13,17,23,.85);border:1px solid rgba(255,255,255,.15);
-  color:#fff;border-radius:8px;padding:6px 12px;min-height:48px;display:inline-flex;align-items:center;font-size:calc(20px * var(--scale));text-decoration:none;
+  color:#fff;border-radius:8px;padding:6px 12px;font-size:calc(20px * var(--scale));text-decoration:none;
 }
 
 /* ── HYDRO ── */
@@ -203,18 +200,17 @@ body{
   display:none;position:fixed;bottom:0;left:0;right:0;z-index:100;
   background:var(--bg2);border-top:2px solid var(--border);
   padding:20px 20px 40px;border-radius:20px 20px 0 0;
-  max-height:90vh;overflow-y:auto;-webkit-overflow-scrolling:touch;
 }
-.settings-panel input[type=checkbox]{flex-shrink:0;}
 .settings-panel.open{display:block;}
 .settings-overlay{
   display:none;position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.5);
 }
+.settings-overlay
 .settings-title{font-size:26px;font-weight:700;margin-bottom:20px;}
 .scale-row{display:flex;align-items:center;gap:12px;margin-bottom:16px;}
-.scale-label{font-size:22px;color:var(--text2);min-width:0;flex-shrink:1;}
-.scale-slider{flex:1;accent-color:var(--accent);min-height:48px;}
-.scale-val{font-size:22px;font-weight:600;min-width:84px;white-space:nowrap;text-align:right;}
+.scale-label{font-size:22px;color:var(--text2);min-width:140px;}
+.scale-slider{flex:1;accent-color:var(--accent);}
+.scale-val{font-size:22px;font-weight:600;min-width:36px;text-align:right;}
 .settings-close{padding:18px;background:var(--accent);color:#fff;
   border:none;border-radius:var(--radius);font-size:22px;font-weight:700;cursor:pointer;
 }
@@ -240,7 +236,7 @@ body{
   background:var(--bg2);border:1px solid var(--border);
   border-radius:18px;padding:8px 13px;
   font-size:calc(20px * var(--scale));color:var(--text2);
-  cursor:pointer;white-space:nowrap;min-height:48px;
+  cursor:pointer;white-space:nowrap;
   transition:border-color .15s,color .15s,background .15s;
 }
 .quicknav-item:active{border-color:var(--accent);color:var(--accent);background:var(--bg3);}
@@ -254,18 +250,16 @@ body{
   <div class="header-top">
     <div class="app-title">⛅ Radar Pogodowy</div>
     <div class="header-actions">
-      <button class="btn" id="notif-btn" onclick="toggleNotif()" title="Powiadomienia" aria-label="Powiadomienia">🔔</button>
-      <button class="btn" id="theme-btn" onclick="cycleTheme()" title="Motyw" aria-label="Zmień motyw">🌑</button>
+      <button class="btn" id="notif-btn" onclick="toggleNotif()" title="Powiadomienia">🔔</button>
+      <button class="btn" id="theme-btn" onclick="cycleTheme()" title="Motyw">🌑</button>
     </div>
   </div>
   <div class="search-row">
-    <input class="search-input" id="city-input" type="text" placeholder="Miasto, dzielnica..." value="Warszawa" aria-label="Nazwa miasta">
-  </div>
-  <div class="search-row search-btns" style="margin-top:8px;">
-    <button class="btn btn-search" id="search-btn" onclick="searchCity()" title="Szukaj lokalizacji" aria-label="Szukaj lokalizacji">Szukaj</button>
-    <button class="btn" onclick="useMyLocation()" title="Moja lokalizacja" aria-label="Moja lokalizacja">📍</button>
-    <button class="btn" onclick="saveLocation()" title="Zapisz" aria-label="Zapisz lokalizację">🔖</button>
-    <button class="btn" onclick="openSettings()" title="Ustawienia" aria-label="Ustawienia">⚙️</button>
+    <input class="search-input" id="city-input" type="text" placeholder="Miasto, dzielnica..." value="Warszawa">
+    <button class="btn btn-search" id="search-btn" onclick="searchCity()" title="Szukaj lokalizacji">Szukaj</button>
+    <button class="btn" onclick="useMyLocation()" title="Moja lokalizacja">📍</button>
+    <button class="btn" onclick="saveLocation()" title="Zapisz">🔖</button>
+    <button class="btn" onclick="openSettings()" title="Ustawienia">⚙️</button>
   </div>
   <div class="loc-label" id="loc-label">Wpisz miasto i kliknij Szukaj</div>
 </div>
@@ -287,9 +281,9 @@ body{
 
 <!-- WEATHER CARDS -->
 <div class="stitle" id="weather-title" style="display:none;">Aktualna pogoda</div>
-<p id="weather-desc" style="display:none;font-size:calc(20px * var(--scale));color:var(--text2);margin-bottom:10px;">Dane na żywo z modelu Open-Meteo, aktualizowane co 10 minut.</p>
+<p id="weather-desc" style="display:none;font-size:calc(13px * var(--scale));color:var(--text2);margin-bottom:10px;">Dane na żywo z modelu Open-Meteo, aktualizowane co 10 minut.</p>
 <div class="weather-grid" id="weather-grid" style="display:none;"></div>
-<p id="uv-legend" style="display:none;font-size:calc(20px * var(--scale));color:var(--text2);margin-top:8px;line-height:1.5;">
+<p id="uv-legend" style="display:none;font-size:calc(15px * var(--scale));color:var(--text2);margin-top:8px;line-height:1.5;">
   ☀️ Skala UV: 0-2 niski · 3-5 umiarkowany · 6-7 wysoki · 8-10 b. wysoki · 11+ ekstremalny
 </p>
 
@@ -297,23 +291,23 @@ body{
 
 <!-- HOURLY CHART -->
 <div class="stitle" id="hourly-title" style="display:none;">Prognoza godzinowa — 24h</div>
-<p id="hourly-desc" style="display:none;font-size:calc(20px * var(--scale));color:var(--text2);margin-bottom:10px;">Temperatura, opady i prawdopodobieństwo deszczu na najbliższą dobę.</p>
+<p id="hourly-desc" style="display:none;font-size:calc(13px * var(--scale));color:var(--text2);margin-bottom:10px;">Temperatura, opady i prawdopodobieństwo deszczu na najbliższą dobę.</p>
 <div class="chart-box" id="hourly-box" style="display:none;">
-  <svg id="hourly-svg" viewBox="0 0 360 240" style="width:100%;max-height:360px;display:block;margin:0;"></svg>
+  <svg id="hourly-svg" viewBox="0 0 700 180" style="width:100%;max-height:220px;display:block;margin:0;"></svg>
 </div>
 
 <hr class="divider" id="div0b" style="display:none;">
 
 <!-- FORECAST -->
 <div class="stitle" id="forecast-title" style="display:none;">Prognoza 4-dniowa</div>
-<p id="forecast-desc" style="display:none;font-size:calc(20px * var(--scale));color:var(--text2);margin-bottom:10px;">Prognozowane warunki na kolejne dni, w tym wiatr, UV i opady.</p>
+<p id="forecast-desc" style="display:none;font-size:calc(13px * var(--scale));color:var(--text2);margin-bottom:10px;">Prognozowane warunki na kolejne dni, w tym wiatr, UV i opady.</p>
 <div class="forecast-list" id="forecast-list" style="display:none;"></div>
 
 <hr class="divider" id="div1" style="display:none;">
 
 <!-- AQI -->
 <div class="stitle" id="aqi-title" style="display:none;">Jakość powietrza</div>
-<p id="aqi-desc-sub" style="display:none;font-size:calc(20px * var(--scale));color:var(--text2);margin-bottom:10px;">Indeks AQI i stężenia zanieczyszczeń wg danych Copernicus CAMS.</p>
+<p id="aqi-desc-sub" style="display:none;font-size:calc(13px * var(--scale));color:var(--text2);margin-bottom:10px;">Indeks AQI i stężenia zanieczyszczeń wg danych Copernicus CAMS.</p>
 <div id="aqi-hero" style="display:none;"></div>
 <div class="aqi-grid" id="aqi-grid" style="display:none;"></div>
 
@@ -321,40 +315,40 @@ body{
 
 <!-- POLLEN -->
 <div class="stitle" id="pollen-title" style="display:none;">Pyłki i alergeny</div>
-<p id="pollen-desc" style="display:none;font-size:calc(20px * var(--scale));color:var(--text2);margin-bottom:10px;">Dane Copernicus CAMS, aktualizowane co godzinę.</p>
+<p id="pollen-desc" style="display:none;font-size:calc(13px * var(--scale));color:var(--text2);margin-bottom:10px;">Dane Copernicus CAMS, aktualizowane co godzinę.</p>
 <div class="pollen-grid" id="pollen-grid" style="display:none;"></div>
 
 <hr class="divider" id="div3" style="display:none;">
 
 <!-- RADAR -->
 <div class="stitle" id="radar-title" style="display:none;">Radar opadów na żywo</div>
-<p id="radar-desc" style="display:none;font-size:calc(20px * var(--scale));color:var(--text2);margin-bottom:10px;">Interaktywna mapa opadów w czasie rzeczywistym — Windy.com.</p>
+<p id="radar-desc" style="display:none;font-size:calc(13px * var(--scale));color:var(--text2);margin-bottom:10px;">Interaktywna mapa opadów w czasie rzeczywistym — Windy.com.</p>
 <div class="radar-box" id="radar-box" style="display:none;">
   <iframe id="radar-iframe" src="" loading="lazy" title="Radar" allowfullscreen></iframe>
-  <a class="radar-ext" href="https://www.pogodairadar.pl/radar-pogodowy" target="_blank" rel="noopener noreferrer">↗ pogodairadar.pl</a>
+  <a class="radar-ext" href="https://www.pogodairadar.pl/radar-pogodowy" target="_blank">↗ pogodairadar.pl</a>
 </div>
 
 <hr class="divider" id="div4" style="display:none;">
 
 <!-- HYDRO -->
 <div class="stitle" id="hydro-title" style="display:none;">Stany rzek</div>
-<p id="hydro-desc" style="display:none;font-size:calc(20px * var(--scale));color:var(--text2);margin-bottom:10px;">Aktualne stany wód — IMGW dla Polski, Copernicus GloFAS dla świata.</p>
+<p id="hydro-desc" style="display:none;font-size:calc(13px * var(--scale));color:var(--text2);margin-bottom:10px;">Aktualne stany wód — IMGW dla Polski, Copernicus GloFAS dla świata.</p>
 <div class="hydro-controls" id="hydro-controls" style="display:none;">
   <input class="hydro-input" id="hydro-input" type="text" placeholder="Rzeka, województwo...">
   <button class="btn btn-search" id="hydro-search-btn" onclick="searchHydro()" title="Szukaj rzeki">Szukaj</button>
   <button class="btn" onclick="loadNearestHydro()" title="Najbliższe">📍</button>
-  <span id="hydro-loading" style="display:none;font-size:20px;color:var(--text2);align-self:center;"><span class="spin"></span></span>
+  <span id="hydro-loading" style="display:none;font-size:13px;color:var(--text2);align-self:center;"><span class="spin"></span></span>
 </div>
 <div class="source-tag" id="hydro-source" style="display:none;"></div>
 <div class="hydro-grid" id="hydro-grid"></div>
 <div id="hydro-global" style="display:none;"></div>
-<div id="hydro-empty" style="display:none;font-size:20px;color:var(--text2);padding:.75rem 0;"></div>
+<div id="hydro-empty" style="display:none;font-size:14px;color:var(--text2);padding:.75rem 0;"></div>
 
 <hr class="divider" id="div5" style="display:none;">
 
 <!-- SYNOP -->
 <div class="stitle" id="synop-title" style="display:none;">Stacja meteorologiczna IMGW</div>
-<p id="synop-desc" style="display:none;font-size:calc(20px * var(--scale));color:var(--text2);margin-bottom:10px;">Aktualny pomiar z najbliższej stacji synoptycznej.</p>
+<p id="synop-desc" style="display:none;font-size:calc(13px * var(--scale));color:var(--text2);margin-bottom:10px;">Aktualny pomiar z najbliższej stacji synoptycznej.</p>
 <div id="synop-card-wrap"></div>
 
 <div class="settings-overlay" id="settings-overlay" onclick="closeSettings()"></div>
@@ -366,7 +360,7 @@ body{
       oninput="applyScale(this.value)">
     <span class="scale-val" id="scale-val">100%</span>
   </div>
-  <div style="font-size:20px;color:var(--text2);margin-bottom:20px;">
+  <div style="font-size:18px;color:var(--text2);margin-bottom:20px;">
     Dostosuj wielkość tekstu do swojego ekranu
   </div>
 
@@ -374,56 +368,56 @@ body{
   <div style="font-size:21px;font-weight:700;margin-bottom:14px;">🔔 Powiadomienia pogodowe</div>
 
   <div style="margin-bottom:14px;">
-    <div style="font-size:20px;font-weight:600;margin-bottom:10px;color:var(--text2);">Ostrzegaj przed zjawiskiem:</div>
+    <div style="font-size:19px;font-weight:600;margin-bottom:10px;color:var(--text2);">Ostrzegaj przed zjawiskiem:</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-      <label style="display:flex;align-items:center;gap:8px;font-size:20px;padding:12px;background:var(--bg3);border-radius:var(--radius);cursor:pointer;">
+      <label style="display:flex;align-items:center;gap:8px;font-size:19px;padding:12px;background:var(--bg3);border-radius:var(--radius);cursor:pointer;">
         <input type="checkbox" id="lead-30" onchange="saveNotifLeads()" style="width:22px;height:22px;accent-color:var(--accent);"> 30 min wcześniej
       </label>
-      <label style="display:flex;align-items:center;gap:8px;font-size:20px;padding:12px;background:var(--bg3);border-radius:var(--radius);cursor:pointer;">
+      <label style="display:flex;align-items:center;gap:8px;font-size:19px;padding:12px;background:var(--bg3);border-radius:var(--radius);cursor:pointer;">
         <input type="checkbox" id="lead-60" checked onchange="saveNotifLeads()" style="width:22px;height:22px;accent-color:var(--accent);"> 1 godz. wcześniej
       </label>
-      <label style="display:flex;align-items:center;gap:8px;font-size:20px;padding:12px;background:var(--bg3);border-radius:var(--radius);cursor:pointer;">
+      <label style="display:flex;align-items:center;gap:8px;font-size:19px;padding:12px;background:var(--bg3);border-radius:var(--radius);cursor:pointer;">
         <input type="checkbox" id="lead-120" onchange="saveNotifLeads()" style="width:22px;height:22px;accent-color:var(--accent);"> 2 godz. wcześniej
       </label>
-      <label style="display:flex;align-items:center;gap:8px;font-size:20px;padding:12px;background:var(--bg3);border-radius:var(--radius);cursor:pointer;">
+      <label style="display:flex;align-items:center;gap:8px;font-size:19px;padding:12px;background:var(--bg3);border-radius:var(--radius);cursor:pointer;">
         <input type="checkbox" id="lead-180" onchange="saveNotifLeads()" style="width:22px;height:22px;accent-color:var(--accent);"> 3 godz. wcześniej
       </label>
     </div>
   </div>
 
-  <div style="font-size:20px;font-weight:600;margin-bottom:10px;color:var(--text2);">Alerty dla:</div>
+  <div style="font-size:19px;font-weight:600;margin-bottom:10px;color:var(--text2);">Alerty dla:</div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px;">
-    <label style="display:flex;align-items:center;gap:8px;font-size:20px;padding:12px;background:var(--bg3);border-radius:var(--radius);cursor:pointer;">
+    <label style="display:flex;align-items:center;gap:8px;font-size:19px;padding:12px;background:var(--bg3);border-radius:var(--radius);cursor:pointer;">
       <input type="checkbox" id="al-storm" checked onchange="saveAlertPref()" style="width:22px;height:22px;accent-color:var(--accent);"> ⛈ Burza
     </label>
-    <label style="display:flex;align-items:center;gap:8px;font-size:20px;padding:12px;background:var(--bg3);border-radius:var(--radius);cursor:pointer;">
+    <label style="display:flex;align-items:center;gap:8px;font-size:19px;padding:12px;background:var(--bg3);border-radius:var(--radius);cursor:pointer;">
       <input type="checkbox" id="al-rain" checked onchange="saveAlertPref()" style="width:22px;height:22px;accent-color:var(--accent);"> 🌧 Ulewa
     </label>
-    <label style="display:flex;align-items:center;gap:8px;font-size:20px;padding:12px;background:var(--bg3);border-radius:var(--radius);cursor:pointer;">
+    <label style="display:flex;align-items:center;gap:8px;font-size:19px;padding:12px;background:var(--bg3);border-radius:var(--radius);cursor:pointer;">
       <input type="checkbox" id="al-wind" checked onchange="saveAlertPref()" style="width:22px;height:22px;accent-color:var(--accent);"> 💨 Silny wiatr
     </label>
-    <label style="display:flex;align-items:center;gap:8px;font-size:20px;padding:12px;background:var(--bg3);border-radius:var(--radius);cursor:pointer;">
+    <label style="display:flex;align-items:center;gap:8px;font-size:19px;padding:12px;background:var(--bg3);border-radius:var(--radius);cursor:pointer;">
       <input type="checkbox" id="al-heat" checked onchange="saveAlertPref()" style="width:22px;height:22px;accent-color:var(--accent);"> 🌡 Upał >33°C
     </label>
-    <label style="display:flex;align-items:center;gap:8px;font-size:20px;padding:12px;background:var(--bg3);border-radius:var(--radius);cursor:pointer;">
+    <label style="display:flex;align-items:center;gap:8px;font-size:19px;padding:12px;background:var(--bg3);border-radius:var(--radius);cursor:pointer;">
       <input type="checkbox" id="al-frost" checked onchange="saveAlertPref()" style="width:22px;height:22px;accent-color:var(--accent);"> ❄️ Silny mróz <-10°C
     </label>
-    <label style="display:flex;align-items:center;gap:8px;font-size:20px;padding:12px;background:var(--bg3);border-radius:var(--radius);cursor:pointer;">
+    <label style="display:flex;align-items:center;gap:8px;font-size:19px;padding:12px;background:var(--bg3);border-radius:var(--radius);cursor:pointer;">
       <input type="checkbox" id="al-freeze" checked onchange="saveAlertPref()" style="width:22px;height:22px;accent-color:var(--accent);"> 🥶 Przymrozek <0°C
     </label>
-    <label style="display:flex;align-items:center;gap:8px;font-size:20px;padding:12px;background:var(--bg3);border-radius:var(--radius);cursor:pointer;">
+    <label style="display:flex;align-items:center;gap:8px;font-size:19px;padding:12px;background:var(--bg3);border-radius:var(--radius);cursor:pointer;">
       <input type="checkbox" id="al-ice" checked onchange="saveAlertPref()" style="width:22px;height:22px;accent-color:var(--accent);"> 🧊 Gołoledź
     </label>
-    <label style="display:flex;align-items:center;gap:8px;font-size:20px;padding:12px;background:var(--bg3);border-radius:var(--radius);cursor:pointer;">
+    <label style="display:flex;align-items:center;gap:8px;font-size:19px;padding:12px;background:var(--bg3);border-radius:var(--radius);cursor:pointer;">
       <input type="checkbox" id="al-snow" checked onchange="saveAlertPref()" style="width:22px;height:22px;accent-color:var(--accent);"> ❄️ Intensywny śnieg
     </label>
-    <label style="display:flex;align-items:center;gap:8px;font-size:20px;padding:12px;background:var(--bg3);border-radius:var(--radius);cursor:pointer;">
+    <label style="display:flex;align-items:center;gap:8px;font-size:19px;padding:12px;background:var(--bg3);border-radius:var(--radius);cursor:pointer;">
       <input type="checkbox" id="al-blizzard" checked onchange="saveAlertPref()" style="width:22px;height:22px;accent-color:var(--accent);"> 🌨 Zawieja śnieżna
     </label>
-    <label style="display:flex;align-items:center;gap:8px;font-size:20px;padding:12px;background:var(--bg3);border-radius:var(--radius);cursor:pointer;">
+    <label style="display:flex;align-items:center;gap:8px;font-size:19px;padding:12px;background:var(--bg3);border-radius:var(--radius);cursor:pointer;">
       <input type="checkbox" id="al-chill" checked onchange="saveAlertPref()" style="width:22px;height:22px;accent-color:var(--accent);"> 🥶 Odczuwalna <-15°C
     </label>
-    <label style="display:flex;align-items:center;gap:8px;font-size:20px;padding:12px;background:var(--bg3);border-radius:var(--radius);cursor:pointer;">
+    <label style="display:flex;align-items:center;gap:8px;font-size:19px;padding:12px;background:var(--bg3);border-radius:var(--radius);cursor:pointer;">
       <input type="checkbox" id="al-aqi" checked onchange="saveAlertPref()" style="width:22px;height:22px;accent-color:var(--accent);"> 😷 Smog AQI>60
     </label>
   </div>
@@ -431,8 +425,8 @@ body{
 </div>
 
 <div class="footer">
-  dane: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> +
-  <a href="https://open-meteo.com/en/docs/air-quality-api" target="_blank" rel="noopener noreferrer">Copernicus CAMS</a> ·
+  dane: <a href="https://open-meteo.com/" target="_blank">Open-Meteo</a> +
+  <a href="https://open-meteo.com/en/docs/air-quality-api" target="_blank">Copernicus CAMS</a> ·
   odświeżanie co 10 min
 </div>
 </div><!-- /page -->
@@ -535,10 +529,8 @@ const RAIN_CODES=[51,53,55,61,63,65,80,81,82];
 // ══ STATE ═════════════════════════════════════════════════════
 let lat=52.23,lon=21.01,locName='Warszawa';
 let currentVoivodeship='mazowieckie';
-function lsJson(k,d){try{const v=JSON.parse(localStorage.getItem(k)||d);return v==null?JSON.parse(d):v;}catch(e){return JSON.parse(d);}}
-function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
 let notifOn=false,themeIdx=0,hydroData=null;
-let saved=lsJson('wx_saved','[]');if(!Array.isArray(saved))saved=[];
+let saved=JSON.parse(localStorage.getItem('wx_saved')||'[]');
 const $=id=>document.getElementById(id);
 
 // ── QUICK NAV ──────────────────────────────────────────
@@ -607,7 +599,7 @@ function renderSaved(){
   const bar=$('saved-bar');
   if(!saved.length){bar.style.display='none';return;}
   bar.style.display='flex';
-  bar.innerHTML=saved.map((s,i)=>`<span class="chip${s.lat===lat&&s.lon===lon?' active':''}" onclick="loadSaved(${i})">${esc(s.name)}<span class="chip-del" onclick="event.stopPropagation();delSaved(${i})">×</span></span>`).join('');
+  bar.innerHTML=saved.map((s,i)=>`<span class="chip${s.lat===lat&&s.lon===lon?' active':''}" onclick="loadSaved(${i})">${s.name}<span class="chip-del" onclick="event.stopPropagation();delSaved(${i})">×</span></span>`).join('');
 }
 function saveLocation(){if(saved.find(s=>s.lat===lat&&s.lon===lon))return;if(saved.length>=5)saved.shift();saved.push({name:locName.split(' · ').pop(),lat,lon});localStorage.setItem('wx_saved',JSON.stringify(saved));renderSaved();}
 function delSaved(i){saved.splice(i,1);localStorage.setItem('wx_saved',JSON.stringify(saved));renderSaved();}
@@ -643,13 +635,7 @@ function maybeNotify(cur){
   if(cur.temperature_2m<-10) alerts.push('❄️ Silny mróz '+Math.round(cur.temperature_2m)+'°C');
   if(ICE_CODES.includes(cur.weather_code)) alerts.push('🧊 Gołoledź, bardzo ślisko');
   if(alerts.length){
-    const key=alerts.join('|')+'@'+locName;
-    const last=lsJson('wx_last_cur_notif','{}');
-    const nowMs=Date.now();
-    if((nowMs-parseInt(localStorage.getItem('wx_last_notif')||'0'))<25*60*1000) return;
-    if(last.key===key && (nowMs-(last.t||0))<3*60*60*1000) return;
-    try{localStorage.setItem('wx_last_cur_notif',JSON.stringify({key,t:nowMs}));localStorage.setItem('wx_last_notif',String(nowMs));}catch(e){}
-    showNotif('⚠️ '+alerts[0]+', '+locName,{
+    showNotif('⚠️ '+alerts[0]+' — '+locName,{
       body:alerts.join(', '),icon:'icon-192.png',badge:'icon-192.png',
       vibrate:[300,100,300,100,300]
     });
@@ -765,7 +751,7 @@ async function renderAlerts(cur, daily, eAqi, hourly){
   if(cur.weather_code>=95) a.push(['⛈ Burza teraz!','d']);
   else if(cur.weather_code>=80) a.push(['🌧 Ulewa teraz','w']);
   if(cur.temperature_2m>33) a.push(['🌡 Upał '+Math.round(cur.temperature_2m)+'°C','d']);
-  const ap0=lsJson('wx_alert_prefs','{}');
+  const ap0=JSON.parse(localStorage.getItem('wx_alert_prefs')||'{}');
   const curIce = ICE_CODES.includes(cur.weather_code) || (RAIN_CODES.includes(cur.weather_code) && cur.temperature_2m<=1 && cur.temperature_2m>=-3);
   if(curIce && ap0.ice!==false){
     if(ICE_CODES.includes(cur.weather_code)) a.push(['🧊 Gołoledź teraz (marznący opad), bardzo ślisko','d']);
@@ -789,7 +775,7 @@ async function renderAlerts(cur, daily, eAqi, hourly){
 
   // Find upcoming events
   const upcoming = {storm:null, rain:null, wind:null, heat:null, frost:null, ice:null, snow:null, blizzard:null, chill:null};
-  const notifLeads = lsJson('wx_notif_leads','[60]');
+  const notifLeads = JSON.parse(localStorage.getItem('wx_notif_leads')||'[60]');
   const nowTime = new Date();
 
   // Upcoming alerts from hourly data
@@ -810,7 +796,7 @@ async function renderAlerts(cur, daily, eAqi, hourly){
       const ws = hourly.wind_speed_10m?.[i];
       const tmp = hourly.temperature_2m?.[i];
 
-      const ap=lsJson('wx_alert_prefs','{}');
+      const ap=JSON.parse(localStorage.getItem('wx_alert_prefs')||'{}');
       if(wc>=95 && !upcoming.storm && cur.weather_code<95 && ap.storm!==false){
         upcoming.storm = label;
         a.push([`⛈ Burza ${label}`,'d']);
@@ -972,22 +958,22 @@ function renderHourly(hourly){
   const temps=idxs.map(i=>Math.round(hourly.temperature_2m[i]));
   const precs=idxs.map(i=>+(hourly.precipitation[i]||0));
   const probs=idxs.map(i=>Math.round(hourly.precipitation_probability?.[i]||0));
-  const labels=idxs.map(i=>new Date(hourly.time[i]).getHours()+'h');
-  const W=360,H=240,pL=54,pR=12,pT=40,pB=40,iW=W-pL-pR,iH=H-pT-pB,n=idxs.length;
+  const labels=idxs.map(i=>new Date(hourly.time[i]).getHours()+':00');
+  const W=700,H=180,pL=40,pR=10,pT=22,pB=26,iW=W-pL-pR,iH=H-pT-pB,n=idxs.length;
   const minT=Math.min(...temps)-1,maxT=Math.max(...temps)+1,maxP=Math.max(5,...precs);
   const isDark=!['light'].includes(document.documentElement.getAttribute('data-theme'));
   const gc='rgba(125,133,144,0.15)',tc='var(--text2)';
   const tx=i=>pL+i/(n-1)*iW,ty=t=>pT+iH-(t-minT)/(maxT-minT)*iH;
   let s='';
   // Legend
-  s+=`<line x1="${pL+2}" y1="14" x2="${pL+22}" y2="14" stroke="var(--accent)" stroke-width="2"/>`;
-  s+=`<text x="${pL+28}" y="21" font-size="21" fill="${tc}">°C</text>`;
-  s+=`<rect x="${pL+84}" y="6" width="16" height="14" fill="var(--accent)" opacity="0.4" rx="1"/>`;
-  s+=`<text x="${pL+106}" y="21" font-size="21" fill="${tc}">mm</text>`;
-  s+=`<line x1="${pL+158}" y1="14" x2="${pL+178}" y2="14" stroke="var(--accent)" stroke-width="1" stroke-dasharray="3 2" opacity=".5"/>`;
-  s+=`<text x="${pL+184}" y="21" font-size="21" fill="${tc}">%</text>`;
+  s+=`<line x1="${pL+2}" y1="8" x2="${pL+18}" y2="8" stroke="var(--accent)" stroke-width="2"/>`;
+  s+=`<text x="${pL+22}" y="12" font-size="9" fill="${tc}">°C</text>`;
+  s+=`<rect x="${pL+50}" y="3" width="12" height="9" fill="var(--accent)" opacity="0.4" rx="1"/>`;
+  s+=`<text x="${pL+66}" y="12" font-size="9" fill="${tc}">mm</text>`;
+  s+=`<line x1="${pL+95}" y1="8" x2="${pL+108}" y2="8" stroke="var(--accent)" stroke-width="1" stroke-dasharray="3 2" opacity=".5"/>`;
+  s+=`<text x="${pL+112}" y="12" font-size="9" fill="${tc}">%</text>`;
   // Grid
-  for(let g=0;g<=4;g++){const y=pT+iH/4*g;s+=`<line x1="${pL}" y1="${y}" x2="${W-pR}" y2="${y}" stroke="${gc}" stroke-width="1"/>`;const v=Math.round(maxT-(maxT-minT)/4*g);s+=`<text x="${pL-3}" y="${y+7}" font-size="21" fill="${tc}" text-anchor="end">${v}°</text>`;}
+  for(let g=0;g<=4;g++){const y=pT+iH/4*g;s+=`<line x1="${pL}" y1="${y}" x2="${W-pR}" y2="${y}" stroke="${gc}" stroke-width="1"/>`;const v=Math.round(maxT-(maxT-minT)/4*g);s+=`<text x="${pL-3}" y="${y+4}" font-size="9" fill="${tc}" text-anchor="end">${v}°</text>`;}
   // Precip bars
   const bw=Math.max(6,iW/n*.55);
   precs.forEach((p,i)=>{if(p<=0)return;const bh=p/maxP*iH*.6,by=pT+iH-bh;s+=`<rect x="${(tx(i)-bw/2).toFixed(1)}" y="${by.toFixed(1)}" width="${bw}" height="${bh.toFixed(1)}" fill="var(--accent)" opacity="0.35" rx="1"/>`;});
@@ -999,7 +985,7 @@ function renderHourly(hourly){
   s+=`<path d="${fill}" fill="var(--accent)" opacity="0.07"/>`;
   s+=`<path d="M${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' L')}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>`;
   // Labels + dots
-  labels.forEach((l,i)=>{if(i%4!==0)return;const x=tx(i);s+=`<text x="${x.toFixed(1)}" y="${H-8}" font-size="21" fill="${tc}" text-anchor="middle">${l}</text><circle cx="${x.toFixed(1)}" cy="${ty(temps[i]).toFixed(1)}" r="3" fill="var(--accent)"/><text x="${x.toFixed(1)}" y="${(ty(temps[i])-9).toFixed(1)}" font-size="21" fill="${tc}" text-anchor="middle">${temps[i]}°</text>`;});
+  labels.forEach((l,i)=>{if(i%3!==0)return;const x=tx(i);s+=`<text x="${x.toFixed(1)}" y="${H-4}" font-size="9" fill="${tc}" text-anchor="middle">${l}</text><circle cx="${x.toFixed(1)}" cy="${ty(temps[i]).toFixed(1)}" r="3" fill="var(--accent)"/><text x="${x.toFixed(1)}" y="${(ty(temps[i])-6).toFixed(1)}" font-size="9" fill="${tc}" text-anchor="middle">${temps[i]}°</text>`;});
   $('hourly-svg').innerHTML=s;
   $('hourly-box').style.display='block';
   $('hourly-title').style.display='block';
@@ -1087,13 +1073,12 @@ async function fetchAll(){
       const sr2=new Date(daily.sunrise[idx]).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
       const ss2=new Date(daily.sunset[idx]).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
       return`<div class="fcard">
-        <div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-bottom:6px;">
-          <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+          <div style="display:flex;align-items:center;gap:6px;">
             <span class="txt-lg">${WE[daily.weather_code[idx]]||'☁️'}</span>
-            <div class="fcard-day">${day}</div>
+            <div><div class="fcard-day">${day}</div><div class="fcard-desc">${WMO[daily.weather_code[idx]]||'—'}</div></div>
           </div>
-          <div class="fcard-desc" style="margin-top:0;">${WMO[daily.weather_code[idx]]||'—'}</div>
-          <div style="display:flex;align-items:baseline;gap:8px;white-space:nowrap;"><div class="fcard-temps">${Math.round(daily.temperature_2m_max[idx])}°</div><div class="fcard-min">/ ${Math.round(daily.temperature_2m_min[idx])}°</div></div>
+          <div style="text-align:right;"><div class="fcard-temps">${Math.round(daily.temperature_2m_max[idx])}°</div><div class="fcard-min">/ ${Math.round(daily.temperature_2m_min[idx])}°</div></div>
         </div>
         <div class="fcard-details">
           <span>${prec>0?`🌧 ${prec.toFixed(1)} mm (${prob||0}%)`:'☀️ Bez opadów'}</span>
@@ -1312,7 +1297,7 @@ async function loadHydroGlobal(sLat,sLon,cityName){
   if(!r.ok)throw new Error('HTTP '+r.status);
   const d=await r.json();
   if(!d.daily?.river_discharge||d.daily.river_discharge.every(v=>v==null)){
-    $('hydro-empty').innerHTML=`Brak danych o rzekach w pobliżu <strong>${esc(cityName)}</strong>.`;$('hydro-empty').style.display='block';return;
+    $('hydro-empty').innerHTML=`Brak danych o rzekach w pobliżu <strong>${cityName}</strong>.`;$('hydro-empty').style.display='block';return;
   }
   const times=d.daily.time,vals=d.daily.river_discharge;
   const ti=7,tv=vals[ti];
@@ -1324,23 +1309,25 @@ async function loadHydroGlobal(sLat,sLon,cityName){
   const tc=tv>avg*1.5?'var(--red)':tv>avg*1.3?'var(--orange)':tv<avg*0.7?'var(--accent)':'var(--green)';
   let state='W normie',sc='var(--green)';
   if(p25!=null&&p75!=null){if(tv>p75*1.5){state='Bardzo wysoki';sc='var(--red)';}else if(tv>p75){state='Powyżej normy';sc='var(--orange)';}else if(tv<p25*0.5){state='Bardzo niski';sc='var(--red)';}else if(tv<p25){state='Poniżej normy';sc='var(--accent)';}}
-  const W=360,H=170,pL=62,pR=12,pT=16,pB=36,iW=W-pL-pR,iH=H-pT-pB,n=vals.length;
+  const W=360,H=110,pL=40,pR=8,pT=12,pB=22,iW=W-pL-pR,iH=H-pT-pB,n=vals.length;
   const range=Math.max(1,Math.max(maxV,p75||maxV)-0);
   const tx=i=>pL+i/(n-1)*iW,ty=v=>pT+iH-(v/range)*iH;
   let svg='';
   if(p25!=null&&p75!=null){
     svg+=`<rect x="${pL}" y="${ty(p75).toFixed(1)}" width="${iW}" height="${(ty(p25)-ty(p75)).toFixed(1)}" fill="var(--green)" opacity="0.07"/>`;
     svg+=`<line x1="${pL}" y1="${ty(p75).toFixed(1)}" x2="${W-pR}" y2="${ty(p75).toFixed(1)}" stroke="var(--green)" stroke-width="1" stroke-dasharray="4 3" opacity="0.4"/>`;
+    svg+=`<text x="${pL-3}" y="${(ty(p75)+4).toFixed(1)}" font-size="8" fill="var(--green)" text-anchor="end">P75</text>`;
     svg+=`<line x1="${pL}" y1="${ty(p25).toFixed(1)}" x2="${W-pR}" y2="${ty(p25).toFixed(1)}" stroke="var(--accent)" stroke-width="1" stroke-dasharray="4 3" opacity="0.4"/>`;
+    svg+=`<text x="${pL-3}" y="${(ty(p25)+4).toFixed(1)}" font-size="8" fill="var(--accent)" text-anchor="end">P25</text>`;
   }
-  [0,0.5,1].forEach(f=>{const y=pT+iH*(1-f);svg+=`<line x1="${pL}" y1="${y.toFixed(1)}" x2="${W-pR}" y2="${y.toFixed(1)}" stroke="rgba(125,133,144,0.15)" stroke-width="1"/>`;svg+=`<text x="${pL-3}" y="${(y+7).toFixed(1)}" font-size="21" fill="var(--text2)" text-anchor="end">${Math.round(f*range)}</text>`;});
+  [0,0.25,0.5,0.75,1].forEach(f=>{const y=pT+iH*(1-f);svg+=`<line x1="${pL}" y1="${y.toFixed(1)}" x2="${W-pR}" y2="${y.toFixed(1)}" stroke="rgba(125,133,144,0.15)" stroke-width="1"/>`;svg+=`<text x="${pL-3}" y="${(y+4).toFixed(1)}" font-size="8" fill="var(--text2)" text-anchor="end">${Math.round(f*range)}</text>`;});
   const pts=vals.map((v,i)=>[tx(i),(v!=null?ty(v):ty(avg))]);
   svg+=`<path d="M${pts[0][0].toFixed(1)},${pT+iH} L${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' L')} L${pts[pts.length-1][0].toFixed(1)},${pT+iH} Z" fill="var(--accent)" opacity="0.1"/>`;
   svg+=`<path d="M${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' L')}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>`;
   if(tv!=null)svg+=`<circle cx="${tx(ti).toFixed(1)}" cy="${ty(tv).toFixed(1)}" r="4" fill="${tc}" stroke="var(--bg2)" stroke-width="2"/>`;
-  [0,7,13].filter(i=>i<n).forEach(i=>{const d2=new Date(times[i]);const lbl=i===ti?'dziś':(d2.getDate()+'.'+(d2.getMonth()+1));svg+=`<text x="${tx(i).toFixed(1)}" y="${H-8}" font-size="21" fill="${i===ti?tc:'var(--text2)'}" text-anchor="middle" font-weight="${i===ti?'700':'400'}">${lbl}</text>`;});
+  [0,3,7,11,13].filter(i=>i<n).forEach(i=>{const d2=new Date(times[i]);const lbl=i===ti?'dziś':(d2.getDate()+'.'+(d2.getMonth()+1));svg+=`<text x="${tx(i).toFixed(1)}" y="${H-4}" font-size="9" fill="${i===ti?tc:'var(--text2)'}" text-anchor="middle" font-weight="${i===ti?'700':'400'}">${lbl}</text>`;});
   $('hydro-global').innerHTML=`<div class="synop-card" style="margin-bottom:10px;">
-    <div class="synop-header"><div><div class="synop-name">🌊 ${esc(cityName)}</div><div class="txt-base txt-bold" style="color:${tc};">${trend}</div></div><div class="txt-base txt-bold" style="color:${sc};">${state}</div></div>
+    <div class="synop-header"><div><div class="synop-name">🌊 ${cityName}</div><div class="txt-base txt-bold" style="color:${tc};">${trend}</div></div><div class="txt-base txt-bold" style="color:${sc};">${state}</div></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
       <div class="wcard"><div class="wcard-label">💧 Przepływ dziś</div><div class="wcard-val" style="color:${sc};">${tv!=null?Math.round(tv)+' m³/s':'—'}</div></div>
       <div class="wcard"><div class="wcard-label">📊 Średnia 7 dni</div><div class="wcard-val">${Math.round(avg)} m³/s</div></div>
@@ -1349,7 +1336,7 @@ async function loadHydroGlobal(sLat,sLon,cityName){
     </div>
     ${p25!=null&&p75!=null?`<div class="txt-sm txt-muted" style="margin-bottom:6px;"><span style="color:var(--green);">▬</span> Norma: ${Math.round(p25)}–${Math.round(p75)} m³/s</div>`:''}
     <div class="txt-xs txt-muted" style="margin-bottom:4px;">← 7 dni | dziś | 6 dni prognozy →</div>
-    <svg viewBox="0 0 ${W} ${H}" style="width:100%;max-height:220px;display:block;">${svg}</svg>
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%;max-height:120px;display:block;">${svg}</svg>
     <div class="txt-xs txt-muted" style="margin-top:6px;">Copernicus GloFAS · ~5 km</div>
   </div>`;
   $('hydro-global').style.display='block';
@@ -1421,7 +1408,7 @@ function loadAlertPrefs(){
     const el = $('al-'+key);
     if(el) el.checked = val;
   }
-  const leads = lsJson('wx_notif_leads','[60]');
+  const leads = JSON.parse(localStorage.getItem('wx_notif_leads')||'[60]');
   [30,60,120,180].forEach(v=>{const el=$('lead-'+v);if(el)el.checked=leads.includes(v);});
 }
 
