@@ -36,6 +36,12 @@
 [data-theme="lavender"]{--bg:#110d1a;--bg2:#181224;--bg3:#221833;--text:#e0d4ff;--text2:#9977cc;--text3:#9977cc;--accent:#aa88ff;--green:#3fb950;--yellow:#d29922;--red:#f85149;--orange:#db6d28;--border:#332244;--radius:12px;}
 [data-theme="peach"]{--bg:#1a1008;--bg2:#241810;--bg3:#33231a;--text:#ffe0c8;--text2:#cc7744;--text3:#cc7744;--accent:#ff8844;--green:#3fb950;--yellow:#d29922;--red:#f85149;--orange:#db6d28;--border:#442211;--radius:12px;}
 [data-theme="red"]{--bg:#1a0808;--bg2:#240e0e;--bg3:#331818;--text:#ffd4d4;--text2:#cc4444;--text3:#cc4444;--accent:#ff6666;--green:#3fb950;--yellow:#d29922;--red:#ff6666;--orange:#db6d28;--border:#441111;--radius:12px;}
+[data-theme="xmas"]{--bg:#0b1f14;--bg2:#12301f;--bg3:#1a4029;--text:#f6efdc;--text2:#e3bd62;--text3:#e3bd62;--accent:#ff5a5f;--green:#4cd16b;--yellow:#f2c94c;--red:#ff6b6b;--orange:#f08a3c;--border:#2f6b45;--radius:12px;}
+[data-theme="xmas"] body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.55;
+  background-image:radial-gradient(3px 3px at 20px 30px,#fff,transparent),radial-gradient(2px 2px at 90px 120px,#fff,transparent),radial-gradient(3px 3px at 160px 60px,#fff,transparent),radial-gradient(2px 2px at 230px 180px,#fff,transparent),radial-gradient(3px 3px at 300px 90px,#fff,transparent);
+  background-size:320px 220px;animation:xmas-snow 14s linear infinite;}
+@keyframes xmas-snow{from{background-position:0 0}to{background-position:-40px 220px}}
+@media (prefers-reduced-motion:reduce){[data-theme="xmas"] body::after{animation:none;}}
 
 /* ── BASE ── */
 html{height:100%;width:100%;overflow-x:hidden;}
@@ -439,6 +445,7 @@ const THEMES=[
   {id:'sun',icon:'🌼',label:'Słoneczny'},{id:'rose',icon:'🌸',label:'Różowy'},
   {id:'lavender',icon:'💜',label:'Lawendowy'},{id:'peach',icon:'🍑',label:'Brzoskwiniowy'},
   {id:'red',icon:'🔴',label:'Czerwony'},
+  {id:'xmas',icon:'🎄',label:'Świąteczny'},
 ];
 
 const US_STATES={'alabama':'Montgomery','alaska':'Anchorage','arizona':'Phoenix','arkansas':'Little Rock','california':'Los Angeles','kolorado':'Denver','colorado':'Denver','connecticut':'Hartford','florida':'Miami','georgia':'Atlanta','hawaii':'Honolulu','illinois':'Chicago','indiana':'Indianapolis','iowa':'Des Moines','kansas':'Wichita','kentucky':'Louisville','louisiana':'New Orleans','massachusetts':'Boston','michigan':'Detroit','minnesota':'Minneapolis','missouri':'Kansas City','montana':'Billings','nebraska':'Omaha','nevada':'Las Vegas','nowy jork':'New York','new york':'New York','north carolina':'Charlotte','ohio':'Columbus','oklahoma':'Oklahoma City','oregon':'Portland','pennsylvania':'Philadelphia','teksas':'Houston','texas':'Houston','utah':'Salt Lake City','virginia':'Richmond','washington':'Seattle','wisconsin':'Milwaukee','wyoming':'Cheyenne','nowy meksyk':'Albuquerque','new mexico':'Albuquerque'};
