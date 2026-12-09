@@ -406,7 +406,13 @@ body{
       <input type="checkbox" id="al-snow" checked onchange="saveAlertPref()" style="width:22px;height:22px;accent-color:var(--accent);"> ❄️ Intensywny śnieg
     </label>
     <label style="display:flex;align-items:center;gap:8px;font-size:19px;padding:12px;background:var(--bg3);border-radius:var(--radius);cursor:pointer;">
-      <input type="checkbox" id="al-aqi" checked onchange="saveAlertPref()" style="width:22px;height:22px;accent-color:var(--accent);"> 😷 Smog AQI>100
+      <input type="checkbox" id="al-blizzard" checked onchange="saveAlertPref()" style="width:22px;height:22px;accent-color:var(--accent);"> 🌨 Zawieja śnieżna
+    </label>
+    <label style="display:flex;align-items:center;gap:8px;font-size:19px;padding:12px;background:var(--bg3);border-radius:var(--radius);cursor:pointer;">
+      <input type="checkbox" id="al-chill" checked onchange="saveAlertPref()" style="width:22px;height:22px;accent-color:var(--accent);"> 🥶 Odczuwalna <-15°C
+    </label>
+    <label style="display:flex;align-items:center;gap:8px;font-size:19px;padding:12px;background:var(--bg3);border-radius:var(--radius);cursor:pointer;">
+      <input type="checkbox" id="al-aqi" checked onchange="saveAlertPref()" style="width:22px;height:22px;accent-color:var(--accent);"> 😷 Smog AQI>60
     </label>
   </div>
   <button class="settings-close" onclick="closeSettings()" title="Zamknij ustawienia">Zamknij</button>
@@ -509,6 +515,8 @@ function rcbIcon(w){
   return RCB_ICONS[w.name]||RCB_ICONS[w.code]||'⚠️';
 }
 const ICE_CODES=[56,57,66,67];
+const SNOW_CODES=[71,73,75,77,85,86];
+function nowIdx(h){let k=0;const n=new Date();for(let i=0;i<h.time.length;i++){if(new Date(h.time[i])<=n)k=i;else break;}return k;}
 const RAIN_CODES=[51,53,55,61,63,65,80,81,82];
 
 // ══ STATE ═════════════════════════════════════════════════════
@@ -660,11 +668,13 @@ function moon(){
   return{n,e,ill};
 }
 function aqiCol(v){
-  if(v<=50)return{bg:'#1a4d2e',fg:'#3fb950',lbl:'Dobra',desc:'Możesz swobodnie przebywać na zewnątrz.'};
-  if(v<=100)return{bg:'#3d2e00',fg:'#d29922',lbl:'Umiarkowana',desc:'Osoby wrażliwe powinny ograniczyć wysiłek.'};
-  if(v<=150)return{bg:'#3d1f00',fg:'#db6d28',lbl:'Niezdrowa dla wrażliwych',desc:'Ogranicz długi wysiłek na zewnątrz.'};
-  if(v<=200)return{bg:'#3d0f0f',fg:'#f85149',lbl:'Niezdrowa',desc:'Każdy może odczuwać skutki. Ogranicz aktywność.'};
-  return{bg:'#2d1a3d',fg:'#bc8cff',lbl:'Bardzo niezdrowa',desc:'Unikaj aktywności na zewnątrz.'};
+  // Europejski Indeks Jakości Powietrza (EEA): 0-20, 20-40, 40-60, 60-80, 80-100, 100+
+  if(v<=20)return{bg:'#1a4d2e',fg:'#3fb950',lbl:'Dobra',desc:'Możesz swobodnie przebywać na zewnątrz.'};
+  if(v<=40)return{bg:'#2a4d1a',fg:'#8bc34a',lbl:'Zadowalająca',desc:'Powietrze w normie, bez ograniczeń.'};
+  if(v<=60)return{bg:'#3d2e00',fg:'#d29922',lbl:'Umiarkowana',desc:'Osoby wrażliwe powinny ograniczyć długi wysiłek.'};
+  if(v<=80)return{bg:'#3d1f00',fg:'#db6d28',lbl:'Zła (smog)',desc:'Ogranicz aktywność na zewnątrz, wrażliwi zostańcie w domu.'};
+  if(v<=100)return{bg:'#3d0f0f',fg:'#f85149',lbl:'Bardzo zła (smog)',desc:'Unikaj wysiłku na zewnątrz, rozważ maskę.'};
+  return{bg:'#2d1a3d',fg:'#bc8cff',lbl:'Ekstremalnie zła',desc:'Zostań w domu, ogranicz wietrzenie.'};
 }
 function polL(v,type){
   const thr=type==='grass'?[1,10,50,200]:type==='birch'?[1,10,50,100]:type==='alder'?[1,5,30,80]:[1,5,20,50];
@@ -742,14 +752,22 @@ async function renderAlerts(cur, daily, eAqi, hourly){
   }
   if(cur.temperature_2m<-10) a.push(['❄️ Silny mróz '+Math.round(cur.temperature_2m)+'°C','i']);
   else if(cur.temperature_2m<0 && ap0.freeze!==false) a.push(['🥶 Przymrozek '+Math.round(cur.temperature_2m)+'°C, ślisko po opadach','i']);
-  if((hourly?.snowfall?.[0]||0)>=1 && ap0.snow!==false) a.push(['❄️ Intensywny śnieg teraz ('+hourly.snowfall[0].toFixed(1)+' cm/h)','w']);
+  const ni = hourly ? nowIdx(hourly) : 0;
+  const curSn = hourly?.snowfall?.[ni]||0;
+  if(curSn>=1 && ap0.snow!==false) a.push(['❄️ Intensywny śnieg teraz ('+curSn.toFixed(1)+' cm/h)','w']);
+  const curBliz = (SNOW_CODES.includes(cur.weather_code)||curSn>0) && (cur.wind_speed_10m>=40||cur.wind_gusts_10m>=60);
+  if(curBliz && ap0.blizzard!==false) a.push(['🌨 Zawieja śnieżna teraz (wiatr '+Math.round(cur.wind_speed_10m)+' km/h, porywy '+Math.round(cur.wind_gusts_10m)+')','d']);
+  if(cur.apparent_temperature<=-15 && ap0.chill!==false) a.push(['🥶 Bardzo zimno odczuwalnie '+Math.round(cur.apparent_temperature)+'°C (na termometrze '+Math.round(cur.temperature_2m)+'°C)','w']);
   if(cur.wind_speed_10m>50) a.push(['💨 Silny wiatr '+Math.round(cur.wind_speed_10m)+' km/h teraz','w']);
   if(cur.wind_gusts_10m>70) a.push(['🌪 Porywy '+Math.round(cur.wind_gusts_10m)+' km/h','w']);
-  if(eAqi>150) a.push(['😷 Bardzo złe powietrze AQI '+eAqi,'d']);
-  else if(eAqi>100) a.push(['😷 Podwyższone AQI '+eAqi,'w']);
+  if(ap0.aqi!==false){
+    if(eAqi>100) a.push(['😷 Ekstremalnie złe powietrze AQI '+eAqi+', zostań w domu','d']);
+    else if(eAqi>80) a.push(['😷 Bardzo złe powietrze AQI '+eAqi+' (smog)','d']);
+    else if(eAqi>60) a.push(['😷 Złe powietrze AQI '+eAqi+' (smog)','w']);
+  }
 
   // Find upcoming events
-  const upcoming = {storm:null, rain:null, wind:null, heat:null, frost:null, ice:null, snow:null};
+  const upcoming = {storm:null, rain:null, wind:null, heat:null, frost:null, ice:null, snow:null, blizzard:null, chill:null};
   const notifLeads = JSON.parse(localStorage.getItem('wx_notif_leads')||'[60]');
   const nowTime = new Date();
 
@@ -803,9 +821,18 @@ async function renderAlerts(cur, daily, eAqi, hourly){
         }
       }
       const sn = hourly.snowfall?.[i]||0;
-      if(sn>=1 && !upcoming.snow && (hourly.snowfall?.[0]||0)<1 && ap.snow!==false){
+      if(sn>=1 && !upcoming.snow && curSn<1 && ap.snow!==false){
         upcoming.snow = label;
         a.push([`❄️ Intensywny śnieg ${label} (${sn.toFixed(1)} cm/h)`,'w']);
+      }
+      if(!upcoming.blizzard && !curBliz && ap.blizzard!==false && (SNOW_CODES.includes(wc)||sn>0) && ws>=40){
+        upcoming.blizzard = label;
+        a.push([`🌨 Zawieja śnieżna ${label} (wiatr ${Math.round(ws)} km/h)`,'d']);
+      }
+      const at = hourly.apparent_temperature?.[i];
+      if(at!=null && at<=-15 && !upcoming.chill && cur.apparent_temperature>-15 && ap.chill!==false){
+        upcoming.chill = label;
+        a.push([`🥶 Bardzo zimno odczuwalnie ${label} (${Math.round(at)}°C)`,'w']);
       }
     }
 
@@ -882,7 +909,7 @@ function maybeNotifyUpcoming(upcoming, hourly, now, notifLeads){
     if(matchH){ totalMin = parseInt(matchH[1])*60 + parseInt(matchH[2]||0); }
     else if(matchM){ totalMin = parseInt(matchM[1]); }
     else continue;
-    const names = {storm:'Burza',rain:'Intensywne opady',wind:'Silny wiatr',heat:'Upał',frost:'Silny mróz',ice:'Gołoledź',snow:'Intensywny śnieg'};
+    const names = {storm:'Burza',rain:'Intensywne opady',wind:'Silny wiatr',heat:'Upał',frost:'Silny mróz',ice:'Gołoledź',snow:'Intensywny śnieg',blizzard:'Zawieja śnieżna',chill:'Bardzo zimno odczuwalnie'};
     for(const leadMin of notifLeads){
       if(totalMin<=leadMin && totalMin>leadMin-35){
         // Within this lead time window (±35min to avoid duplicate notifications)
@@ -984,7 +1011,7 @@ async function fetchAll(){
 
   try{
     const [wR,aqR]=await Promise.all([
-      fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m,relative_humidity_2m,precipitation,uv_index,surface_pressure,visibility,dew_point_2m&hourly=temperature_2m,precipitation,precipitation_probability,weather_code,wind_speed_10m,snowfall&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum,wind_speed_10m_max,uv_index_max,sunrise,sunset,precipitation_probability_max&timezone=auto&forecast_days=5`),
+      fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m,relative_humidity_2m,precipitation,uv_index,surface_pressure,visibility,dew_point_2m&hourly=temperature_2m,precipitation,precipitation_probability,weather_code,wind_speed_10m,snowfall,apparent_temperature,snow_depth&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum,wind_speed_10m_max,uv_index_max,sunrise,sunset,precipitation_probability_max&timezone=auto&forecast_days=5`),
       fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,ozone,sulphur_dioxide,european_aqi&hourly=grass_pollen,birch_pollen,alder_pollen,mugwort_pollen,olive_pollen,ragweed_pollen&timezone=auto&forecast_days=2`)
     ]);
     if(!wR.ok)throw new Error('HTTP '+wR.status);
@@ -1000,6 +1027,10 @@ async function fetchAll(){
     const vis=cur.visibility>=1000?(cur.visibility/1000).toFixed(0)+' km':(cur.visibility||0)+' m';
     const sr=new Date(daily.sunrise[0]).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
     const ss=new Date(daily.sunset[0]).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
+    const dusk=new Date(new Date(daily.sunset[0]).getTime()+35*60000);
+    const darkTxt=dusk.getHours()<18?`<br>🌙 ciemno ok. ${dusk.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})}`:'';
+    const snowDepthCm=hourly?.snow_depth?Math.round((hourly.snow_depth[nowIdx(hourly)]||0)*100):0;
+    const snowCard=snowDepthCm>=1?wcard('❄️','Pokrywa śnieżna',snowDepthCm+' cm',daily.snowfall_sum?.[0]>0?`Dziś nowy śnieg: ${daily.snowfall_sum[0].toFixed(1)} cm`:'Bez nowych opadów śniegu dziś',true):'';
 
     $('weather-grid').innerHTML=
       (()=>{
@@ -1016,7 +1047,7 @@ async function fetchAll(){
       wcard('💧','Wilgotność',Math.round(cur.relative_humidity_2m)+'%',`Punkt rosy ${dp}°C`)+
       wcard('💨','Wiatr',Math.round(cur.wind_speed_10m)+' km/h',`${windDesc(cur.wind_speed_10m)} · Porywy ${Math.round(cur.wind_gusts_10m)} km/h · ${wdir(cur.wind_direction_10m)}`)+
       wcard('📊','Ciśnienie',Math.round(cur.surface_pressure||1013)+' hPa',`Widoczność ${vis}`)+
-      wcard('☀️','UV / Księżyc',`UV ${uv}`,`${m.e} ${m.n} (${m.ill}%)<br>🌅 ${sr} · 🌇 ${ss}`);
+      wcard('☀️','UV / Księżyc',`UV ${uv}`,`${m.e} ${m.n} (${m.ill}%)<br>🌅 ${sr} · 🌇 ${ss}${darkTxt}`)+snowCard;
 
     $('weather-grid').style.display='grid';
     $('weather-title').style.display='block';
@@ -1356,6 +1387,8 @@ function saveAlertPref(){
     freeze: $('al-freeze')?.checked ?? true,
     ice:   $('al-ice')?.checked ?? true,
     snow:  $('al-snow')?.checked ?? true,
+    blizzard: $('al-blizzard')?.checked ?? true,
+    chill: $('al-chill')?.checked ?? true,
     aqi:   $('al-aqi')?.checked ?? true,
   };
   localStorage.setItem('wx_alert_prefs', JSON.stringify(prefs));
