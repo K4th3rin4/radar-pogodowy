@@ -303,6 +303,13 @@ body{
 <p id="forecast-desc" style="display:none;font-size:calc(13px * var(--scale));color:var(--text2);margin-bottom:10px;">Prognozowane warunki na kolejne dni, w tym wiatr, UV i opady.</p>
 <div class="forecast-list" id="forecast-list" style="display:none;"></div>
 
+<hr class="divider" id="div0c" style="display:none;">
+
+<!-- MOON -->
+<div class="stitle" id="moon-title" style="display:none;">Księżyc i zaćmienia</div>
+<p id="moon-desc" style="display:none;font-size:calc(13px * var(--scale));color:var(--text2);margin-bottom:10px;">Najbliższa pełnia i nów oraz zaćmienia widoczne w Polsce.</p>
+<div class="weather-grid" id="moon-box" style="display:none;"></div>
+
 <hr class="divider" id="div1" style="display:none;">
 
 <!-- AQI -->
@@ -574,6 +581,7 @@ const QUICKNAV_SECTIONS = [
   {id:'weather-title', icon:'🌡', label:'Pogoda'},
   {id:'hourly-title', icon:'📈', label:'Godzinowa'},
   {id:'forecast-title', icon:'📅', label:'Prognoza'},
+  {id:'moon-title', icon:'🌕', label:'Księżyc'},
   {id:'aqi-title', icon:'💨', label:'Powietrze'},
   {id:'pollen-title', icon:'🌾', label:'Pyłki'},
   {id:'radar-title', icon:'🛰', label:'Radar'},
@@ -750,16 +758,21 @@ function fmtMoonDate(d){
 function moonCards(){
   const now=new Date();
   const full=nextMoonPhase(true,now), nw=nextMoonPhase(false,now);
-  let moonC='';
-  if(full&&nw){
-    const full2=nextMoonPhase(true,new Date(full.getTime()+86400000));
-    moonC=wcard('🌕','Najbliższa pełnia',relDays(full),`${fmtMoonDate(full)}<br>🌑 Nów: ${fmtMoonDate(nw)} (${relDays(nw)})`+(full2?`<br>🌕 Kolejna pełnia: ${fmtMoonDate(full2)}`:''),true);
+  const short=d=>d.toLocaleDateString('pl-PL',{weekday:'short',day:'numeric',month:'short'})+', '+d.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
+  let out='';
+  if(full) out+=wcard('🌕','Pełnia',relDays(full),short(full));
+  if(nw)   out+=wcard('🌑','Nów',relDays(nw),short(nw));
+  const up=ECLIPSES.filter(e=>new Date(e.end)>now).slice(0,4);
+  if(up.length){
+    const first=up[0];
+    const rest=up.slice(1).map(e=>`<div style="margin-top:10px;">${e.ico} <b>${e.w}</b><br>${e.t}<br>${e.n}</div>`).join('');
+    out+=`<div class="wcard wide"><div class="wcard-label">🌘 Najbliższe zaćmienie</div>
+      <div class="wcard-val" style="font-size:calc(26px * var(--scale));">${first.ico} ${first.w}</div>
+      <div class="wcard-sub">${first.t}<br>${first.n}</div>
+      ${rest?`<details style="margin-top:10px;"><summary style="font-size:calc(20px * var(--scale));min-height:48px;display:flex;align-items:center;cursor:pointer;color:var(--accent);">Kolejne zaćmienia (${up.length-1})</summary><div class="wcard-sub">${rest}</div></details>`:''}
+    </div>`;
   }
-  const up=ECLIPSES.filter(e=>new Date(e.end)>now).slice(0,3);
-  const eclC=up.length
-    ? wcard('🌘','Zaćmienia widoczne w Polsce',up[0].w,up.map((e,i)=>`${e.ico} <b>${e.t}</b>, ${i?e.w+'. ':''}${e.n}`).join('<br>'),true)
-    : '';
-  return moonC+eclC;
+  return out;
 }
 function moon(){
   const d=new Date(),a=(14-d.getMonth()-1)/12|0,y=d.getFullYear()+4800-a,m=d.getMonth()+1+12*a-3;
@@ -1127,7 +1140,7 @@ function setLoad(on){$('loading').style.display=on?'block':'none';$('search-btn'
 
 async function fetchAll(){
   hideErr();setLoad(true);
-  $('weather-grid').innerHTML='';$('forecast-list').innerHTML='';
+  $('weather-grid').innerHTML='';$('forecast-list').innerHTML='';$('moon-box').innerHTML='';
   $('aqi-hero').innerHTML='';$('aqi-grid').innerHTML='';
   $('pollen-grid').innerHTML='';$('synop-card-wrap').innerHTML='';
   $('hourly-box').style.display='none';
@@ -1171,7 +1184,7 @@ async function fetchAll(){
       wcard('💧','Wilgotność',Math.round(cur.relative_humidity_2m)+'%',`Punkt rosy ${dp}°C`)+
       wcard('💨','Wiatr',Math.round(cur.wind_speed_10m)+' km/h',`${windDesc(cur.wind_speed_10m)} · Porywy ${Math.round(cur.wind_gusts_10m)} km/h · ${wdir(cur.wind_direction_10m)}`)+
       wcard('📊','Ciśnienie',Math.round(cur.surface_pressure||1013)+' hPa',`Widoczność ${vis}`)+
-      wcard('☀️','UV / Księżyc',`UV ${uv}`,`${m.e} ${m.n} (${m.ill}%)<br>🌅 ${sr} · 🌇 ${ss}${darkTxt}`)+snowCard+moonCards();
+      wcard('☀️','UV / Księżyc',`UV ${uv}`,`${m.e} ${m.n} (${m.ill}%)<br>🌅 ${sr} · 🌇 ${ss}${darkTxt}`)+snowCard;
 
     $('weather-grid').style.display='grid';
     $('weather-title').style.display='block';
@@ -1206,6 +1219,9 @@ async function fetchAll(){
     }).join('');
     $('forecast-list').style.display='grid';
     $('forecast-title').style.display='block';
+    $('moon-box').innerHTML=moonCards();
+    ['div0c','moon-title','moon-desc'].forEach(id=>$(id).style.display='block');
+    $('moon-box').style.display='grid';
   $('forecast-desc').style.display='block';
   $('div0b').style.display='block';
     $('div1').style.display='block';
