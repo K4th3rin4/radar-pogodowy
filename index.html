@@ -700,6 +700,67 @@ function windDesc(kmh){
   return'Gwałtowny sztorm';
 }
 function uvL(u){if(u<=2)return'niski';if(u<=5)return'umiarkowany';if(u<=7)return'wysoki';if(u<=10)return'b. wysoki';return'ekstremalny';}
+
+// ══ KSIĘŻYC: pełnia, nów (Meeus, rozdz. 49) i zaćmienia widoczne w Polsce ══
+function moonPhaseDate(k, full){
+  const T=k/1236.85, r=Math.PI/180;
+  let jde=2451550.09766+29.530588861*k+0.00015437*T*T-0.00000015*T*T*T+0.00000000073*T*T*T*T;
+  const E=1-0.002516*T-0.0000074*T*T;
+  const M=(2.5534+29.1053567*k-0.0000014*T*T-0.00000011*T*T*T)*r;
+  const Mp=(201.5643+385.81693528*k+0.0107582*T*T+0.00001238*T*T*T-0.000000058*T*T*T*T)*r;
+  const F=(160.7108+390.67050284*k-0.0016118*T*T-0.00000227*T*T*T+0.000000011*T*T*T*T)*r;
+  const O=(124.7746-1.56375588*k+0.0020672*T*T+0.00000215*T*T*T)*r;
+  const s=Math.sin;
+  const a=full?[-0.40614,0.17302,0.01614,0.01043,0.00734,-0.00515,0.00209]:[-0.40720,0.17241,0.01608,0.01039,0.00739,-0.00514,0.00208];
+  let corr=a[0]*s(Mp)+a[1]*E*s(M)+a[2]*s(2*Mp)+a[3]*s(2*F)+a[4]*E*s(Mp-M)+a[5]*E*s(Mp+M)+a[6]*E*E*s(2*M)
+    -0.00111*s(Mp-2*F)-0.00057*s(Mp+2*F)+0.00056*E*s(2*Mp+M)-0.00042*s(3*Mp)+0.00042*E*s(M+2*F)
+    +0.00038*E*s(M-2*F)-0.00024*E*s(2*Mp-M)-0.00017*s(O)-0.00007*s(Mp+2*M)+0.00004*s(2*Mp-2*F)
+    +0.00004*s(3*M)+0.00003*s(Mp+M-2*F)+0.00003*s(2*Mp+2*F)-0.00003*s(Mp+M+2*F)+0.00003*s(Mp-M+2*F)
+    -0.00002*s(Mp-M-2*F)-0.00002*s(3*Mp+M)+0.00002*s(4*Mp);
+  jde+=corr-69/86400; // TT -> UT (ΔT ok. 69 s)
+  return new Date((jde-2440587.5)*86400000);
+}
+function nextMoonPhase(full, from){
+  const yr=from.getUTCFullYear()+from.getUTCMonth()/12;
+  let k=Math.floor((yr-2000)*12.3685)-2;
+  for(let i=0;i<6;i++,k++){
+    const d=moonPhaseDate(full?k+0.5:k, full);
+    if(d>from) return d;
+  }
+  return null;
+}
+const ECLIPSES=[
+  {end:'2027-02-21T02:30:00+01:00',ico:'🌙',t:'Zaćmienie Księżyca (półcieniowe)',w:'20/21 lutego 2027',n:'22:12 do 02:13, maksimum ok. 00:12. Subtelne, bez czerwonego koloru.'},
+  {end:'2027-08-02T13:00:00+02:00',ico:'☀️',t:'Zaćmienie Słońca (częściowe)',w:'2 sierpnia 2027',n:'10:16 do 12:27, w Warszawie maksimum 11:22 (ok. 41% średnicy tarczy). Tylko z filtrem słonecznym.'},
+  {end:'2028-01-12T23:59:00+01:00',ico:'🌙',t:'Zaćmienie Księżyca (częściowe)',w:'12 stycznia 2028',n:'Godzin nie mam w aplikacji, sprawdź w almanachu Uranii.'},
+  {end:'2028-07-06T23:59:00+02:00',ico:'🌙',t:'Zaćmienie Księżyca (częściowe)',w:'6 lipca 2028',n:'Godzin nie mam w aplikacji, sprawdź w almanachu Uranii.'},
+  {end:'2028-12-31T21:00:00+01:00',ico:'🌙',t:'Całkowite zaćmienie Księżyca (krwawy Księżyc)',w:'31 grudnia 2028',n:'Faza całkowita 17:16 do 18:27, maksimum 17:52, koniec 20:40. Księżyc wschodzi ok. 17:17 już zaćmiony, nisko na północnym wschodzie.'},
+  {end:'2029-06-12T23:59:00+02:00',ico:'☀️',t:'Zaćmienie Słońca (częściowe)',w:'12 czerwca 2029',n:'Godzin nie mam w aplikacji. Tylko z filtrem słonecznym.'},
+  {end:'2030-06-01T23:59:00+02:00',ico:'☀️',t:'Zaćmienie Słońca (częściowe)',w:'1 czerwca 2030',n:'Godzin nie mam w aplikacji. Tylko z filtrem słonecznym.'},
+  {end:'2034-03-20T23:59:00+01:00',ico:'☀️',t:'Zaćmienie Słońca (częściowe)',w:'20 marca 2034',n:'Godzin nie mam w aplikacji. Tylko z filtrem słonecznym.'}
+];
+function relDays(d){
+  const a=new Date();a.setHours(0,0,0,0);const b=new Date(d);b.setHours(0,0,0,0);
+  const n=Math.round((b-a)/86400000);
+  return n<=0?'dziś':n===1?'jutro':'za '+n+' dni';
+}
+function fmtMoonDate(d){
+  return d.toLocaleDateString('pl-PL',{weekday:'short',day:'numeric',month:'long'})+', '+d.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
+}
+function moonCards(){
+  const now=new Date();
+  const full=nextMoonPhase(true,now), nw=nextMoonPhase(false,now);
+  let moonC='';
+  if(full&&nw){
+    const full2=nextMoonPhase(true,new Date(full.getTime()+86400000));
+    moonC=wcard('🌕','Najbliższa pełnia',relDays(full),`${fmtMoonDate(full)}<br>🌑 Nów: ${fmtMoonDate(nw)} (${relDays(nw)})`+(full2?`<br>🌕 Kolejna pełnia: ${fmtMoonDate(full2)}`:''),true);
+  }
+  const up=ECLIPSES.filter(e=>new Date(e.end)>now).slice(0,3);
+  const eclC=up.length
+    ? wcard('🌘','Zaćmienia widoczne w Polsce',up[0].w,up.map((e,i)=>`${e.ico} <b>${e.t}</b>, ${i?e.w+'. ':''}${e.n}`).join('<br>'),true)
+    : '';
+  return moonC+eclC;
+}
 function moon(){
   const d=new Date(),a=(14-d.getMonth()-1)/12|0,y=d.getFullYear()+4800-a,m=d.getMonth()+1+12*a-3;
   const jdn=d.getDate()+(153*m+2)/5|0+365*y+(y/4|0)-(y/100|0)+(y/400|0)-32045;
@@ -1110,7 +1171,7 @@ async function fetchAll(){
       wcard('💧','Wilgotność',Math.round(cur.relative_humidity_2m)+'%',`Punkt rosy ${dp}°C`)+
       wcard('💨','Wiatr',Math.round(cur.wind_speed_10m)+' km/h',`${windDesc(cur.wind_speed_10m)} · Porywy ${Math.round(cur.wind_gusts_10m)} km/h · ${wdir(cur.wind_direction_10m)}`)+
       wcard('📊','Ciśnienie',Math.round(cur.surface_pressure||1013)+' hPa',`Widoczność ${vis}`)+
-      wcard('☀️','UV / Księżyc',`UV ${uv}`,`${m.e} ${m.n} (${m.ill}%)<br>🌅 ${sr} · 🌇 ${ss}${darkTxt}`)+snowCard;
+      wcard('☀️','UV / Księżyc',`UV ${uv}`,`${m.e} ${m.n} (${m.ill}%)<br>🌅 ${sr} · 🌇 ${ss}${darkTxt}`)+snowCard+moonCards();
 
     $('weather-grid').style.display='grid';
     $('weather-title').style.display='block';
